@@ -590,7 +590,7 @@
 
     <div class="controls">
       <input type="text" id="search-box" class="search-input" placeholder="Поиск по предмету или тексту задания..." oninput="renderTasks()">
-      <div class="filter-bar" id="subject-filters"><button class="filter-btn active">ВСЕ</button><button class="filter-btn">Метрология и стандартизация</button><button class="filter-btn">МДК 01.02</button><button class="filter-btn">Иностранный язык</button><button class="filter-btn">МДК 01.01</button><button class="filter-btn">МДК 03.01</button><button class="filter-btn">Охрана труда на судах</button><button class="filter-btn">Информационные технологии в ПД</button><button class="filter-btn">Организация доступной среды</button><button class="filter-btn">Физическая культура</button></div>
+      <div class="filter-bar" id="subject-filters"><button class="filter-btn active">ВСЕ</button><button class="filter-btn">Организация доступной среды</button><button class="filter-btn">Метрология и стандартизация</button><button class="filter-btn">МДК 01.02</button><button class="filter-btn">Иностранный язык</button><button class="filter-btn">МДК 01.01</button><button class="filter-btn">МДК 03.01</button><button class="filter-btn">Охрана труда на судах</button><button class="filter-btn">Информационные технологии в ПД</button><button class="filter-btn">Физическая культура</button></div>
     </div>
   </header>
 
@@ -634,7 +634,7 @@
             <option value="Физическая культура">Физическая культура (Байбекова Т.В.)</option>
             <option value="CUSTOM">Другой предмет (ввести вручную)...</option>
           </select>
-          <input type="text" id="f-subject-custom" class="f-input" placeholder="Введи название предмета..." style="display:none; margin-top:6px;">
+          <input type="text" id="f-subject-custom" class="f-input" placeholder="Введи название предмета..." style="display: none; margin-top: 6px;">
         </div>
         <div>
           <label class="f-label">Сдать до (Дата)</label>
@@ -706,32 +706,22 @@
   <!-- Список карточек заданий -->
   <div id="tasks-container" class="task-list"><div class="task-card">
       <div class="card-meta">
-        <span class="subject-badge">Метрология и стандартизация</span>
-        <span class="deadline-badge dl-normal">До 01.12.2026 (3 дн.)</span>
+        <span class="subject-badge">Организация доступной среды</span>
+        <span class="deadline-badge dl-normal">До 03.12.2026 (5 дн.)</span>
       </div>
-      <div class="task-title">Практическая работа N-5</div>
-      <div class="task-desc"></div>
-      
-        <div class="section-box">
-          <div class="section-label">Материалы от преподавателя:</div>
-          <div class="files-grid">
-        <a class="file-link" href="f152fb95e8e9404a8730b289a7f49ef1.docx" target="_blank">
-          <span class="fmt-tag fmt-docx">DOCX</span>
-          <span>Практическая Работа 5</span>
-        </a>
-      </div>
-        </div>
+      <div class="task-title">Конспект</div>
+      <div class="task-desc">На паре необходимо дописать конспект и сдать его на проверку, материал выдаётся на паре.</div>
       
       
       <div class="card-footer">
         <label class="check-label">
-          <input type="checkbox" onchange="toggleTaskDone('task-1795874318430')">
+          <input type="checkbox" onchange="toggleTaskDone('task-1795874444056')">
           <span>Отметить выполненным (для себя)</span>
         </label>
         
         <div style="display:flex; gap:8px;">
-          <button type="button" class="btn-small" onclick="loadTaskToForm('task-1795874318430')">Изменить</button>
-          <button type="button" class="btn-small btn-danger" onclick="deleteTask('task-1795874318430')">Удалить</button>
+          <button type="button" class="btn-small" onclick="loadTaskToForm('task-1795874444056')">Изменить</button>
+          <button type="button" class="btn-small btn-danger" onclick="deleteTask('task-1795874444056')">Удалить</button>
         </div>
       
       </div>
@@ -961,18 +951,12 @@ const EM242_SUBJECTS = [
 /*TASKS_START*/
 let TASKS_DATA = [
   {
-    "id": "task-1795874318430",
-    "subject": "Метрология и стандартизация",
-    "deadline": "2026-12-01",
-    "title": "Практическая работа N-5",
-    "desc": "",
-    "teacherFiles": [
-      {
-        "name": "Практическая Работа 5",
-        "url": "f152fb95e8e9404a8730b289a7f49ef1.docx",
-        "type": "DOCX"
-      }
-    ],
+    "id": "task-1795874444056",
+    "subject": "Организация доступной среды",
+    "deadline": "2026-12-03",
+    "title": "Конспект",
+    "desc": "На паре необходимо дописать конспект и сдать его на проверку, материал выдаётся на паре.",
+    "teacherFiles": [],
     "solutionText": "",
     "solutionFiles": []
   },
