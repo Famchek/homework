@@ -590,7 +590,7 @@
 
     <div class="controls">
       <input type="text" id="search-box" class="search-input" placeholder="Поиск по предмету или тексту задания..." oninput="renderTasks()">
-      <div class="filter-bar" id="subject-filters"><button class="filter-btn active">ВСЕ</button><button class="filter-btn">Иностранный язык</button><button class="filter-btn">Организация доступной среды</button><button class="filter-btn">Метрология и стандартизация</button><button class="filter-btn">МДК 01.02</button><button class="filter-btn">МДК 01.01</button><button class="filter-btn">МДК 03.01</button><button class="filter-btn">Охрана труда на судах</button><button class="filter-btn">Информационные технологии в ПД</button><button class="filter-btn">Физическая культура</button></div>
+      <div class="filter-bar" id="subject-filters"><button class="filter-btn active">ВСЕ</button><button class="filter-btn">Метрология и стандартизация</button><button class="filter-btn">Иностранный язык</button><button class="filter-btn">Организация доступной среды</button><button class="filter-btn">МДК 01.02</button><button class="filter-btn">МДК 01.01</button><button class="filter-btn">МДК 03.01</button><button class="filter-btn">Охрана труда на судах</button><button class="filter-btn">Информационные технологии в ПД</button><button class="filter-btn">Физическая культура</button></div>
     </div>
   </header>
 
@@ -705,6 +705,37 @@
 
   <!-- Список карточек заданий -->
   <div id="tasks-container" class="task-list"><div class="task-card">
+      <div class="card-meta">
+        <span class="subject-badge">Метрология и стандартизация</span>
+        <span class="deadline-badge dl-urgent">До 01.12.2026 (Осталось 2 дн.)</span>
+      </div>
+      <div class="task-title">Практическая работа ★5</div>
+      <div class="task-desc">Выполнить практическую работу, сдать на проверку на следующей паре</div>
+      
+        <div class="section-box">
+          <div class="section-label">Материалы от преподавателя:</div>
+          <div class="files-grid">
+        <a class="file-link" href="f152fb95e8e9404a8730b289a7f49ef1.docx" target="_blank">
+          <span class="fmt-tag fmt-docx">DOCX</span>
+          <span>Практическая работа</span>
+        </a>
+      </div>
+        </div>
+      
+      
+      <div class="card-footer">
+        <label class="check-label">
+          <input type="checkbox" onchange="toggleTaskDone('task-1795925300225')">
+          <span>Отметить выполненным (для себя)</span>
+        </label>
+        
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-small" onclick="loadTaskToForm('task-1795925300225')">Изменить</button>
+          <button type="button" class="btn-small btn-danger" onclick="deleteTask('task-1795925300225')">Удалить</button>
+        </div>
+      
+      </div>
+    </div><div class="task-card">
       <div class="card-meta">
         <span class="subject-badge">Иностранный язык</span>
         <span class="deadline-badge dl-urgent">До 30.11.2026 (Осталось 1 дн.)</span>
@@ -1002,6 +1033,22 @@ const EM242_SUBJECTS = [
 
 /*TASKS_START*/
 let TASKS_DATA = [
+  {
+    "id": "task-1795925300225",
+    "subject": "Метрология и стандартизация",
+    "deadline": "2026-12-01",
+    "title": "Практическая работа ★5",
+    "desc": "Выполнить практическую работу, сдать на проверку на следующей паре",
+    "teacherFiles": [
+      {
+        "name": "Практическая работа",
+        "url": "f152fb95e8e9404a8730b289a7f49ef1.docx",
+        "type": "DOCX"
+      }
+    ],
+    "solutionText": "",
+    "solutionFiles": []
+  },
   {
     "id": "task-1795925203805",
     "subject": "Иностранный язык",
