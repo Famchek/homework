@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Морской Квиз №2 — Ручной Ввод</title>
+  <style>
+    :root {
+      --bg-color: #131722;
+      --card-bg: #1c2333;
+      --card-border: #2e384d;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --text-main: #e2e8f0;
+      --text-sub: #94a3b8;
+      --correct-bg: rgba(52, 211, 153, 0.15);
+      --correct-border: #34d399;
+      --correct-text: #6ee7b7;
+      --wrong-bg: rgba(248, 113, 113, 0.15);
+      --wrong-border: #f87171;
+      --wrong-text: #fca5a5;
+    }
+
+    [data-theme="warm"] {
+      --bg-color: #1a1714;
+      --card-bg: #24201c;
+      --card-border: #3d3630;
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.12);
+      --text-main: #ebdcd0;
+      --text-sub: #a89a8e;
+      --correct-bg: rgba(74, 222, 128, 0.15);
+      --correct-border: #4ade80;
+      --correct-text: #86efac;
+      --wrong-bg: rgba(248, 113, 113, 0.15);
+      --wrong-border: #f87171;
+      --wrong-text: #fca5a5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; transition: background-color 0.3s, color 0.3s; }
+
+    .quiz-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      max-width: 650px;
+      width: 100%;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .header h2 { font-size: 1.25rem; color: var(--accent); display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    
+    .header-controls { display: flex; align-items: center; gap: 10px; }
+    
+    .theme-toggle {
+      background: var(--accent-soft); border: 1px solid var(--card-border);
+      color: var(--accent); padding: 6px 12px; border-radius: 12px; font-size: 0.82rem;
+      cursor: pointer; font-weight: 500; transition: all 0.2s ease;
+    }
+    .theme-toggle:hover { background: var(--accent); color: #0f172a; }
+
+    .score-badge { background: var(--accent-soft); color: var(--accent); padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: 0.88rem; }
+
+    .progress-bar { height: 6px; background: var(--card-border); border-radius: 3px; overflow: hidden; margin-bottom: 24px; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+
+    .question-box { margin-bottom: 24px; text-align: center; }
+    .direction-hint { font-size: 0.85rem; color: var(--text-sub); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 8px; font-weight: 500; }
+    .question-text { font-size: 1.6rem; font-weight: 700; color: var(--text-main); margin-bottom: 16px; line-height: 1.35; }
+
+    .input-container { margin-bottom: 20px; }
+    .type-input {
+      width: 100%;
+      background: var(--bg-color);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      color: var(--text-main);
+      font-size: 1.1rem;
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .type-input:focus { border-color: var(--accent); }
+    .type-input.correct { border-color: var(--correct-border); background: var(--correct-bg); }
+    .type-input.wrong { border-color: var(--wrong-border); background: var(--wrong-bg); }
+
+    .feedback-box {
+      min-height: 48px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 0.98rem;
+      display: none;
+      line-height: 1.4;
+    }
+    .feedback-box.correct { display: block; background: var(--correct-bg); color: var(--correct-text); border: 1px solid var(--correct-border); }
+    .feedback-box.wrong { display: block; background: var(--wrong-bg); color: var(--wrong-text); border: 1px solid var(--wrong-border); }
+
+    .controls { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+    .btn {
+      background: var(--accent); color: #0f172a; border: none; padding: 12px 24px;
+      border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.98); }
+    .btn-secondary { background: transparent; border: 1px solid var(--card-border); color: var(--text-sub); font-weight: 500; }
+    .btn-secondary:hover { background: var(--card-border); color: var(--text-main); }
+
+    .hint-text { font-size: 0.88rem; color: var(--accent); margin-top: 8px; font-style: italic; }
+
+    .results-screen { text-align: center; padding: 12px 0; }
+    .results-title { font-size: 1.8rem; margin-bottom: 12px; color: var(--accent); font-weight: 700; }
+    .results-score { font-size: 2.5rem; font-weight: 800; margin-bottom: 20px; color: var(--text-main); }
+  </style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div class="header">
+    <h2>✍️ Морской Квиз №2 (Ручной Ввод)</h2>
+    <div class="header-controls">
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 Защита глаз: Тёмная</button>
+      <div class="score-badge" id="scoreBadge">Счет: 0 / 0</div>
+    </div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div id="quizBody">
+    <div class="question-box">
+      <div class="direction-hint" id="dirHint">Переведите на русский язык:</div>
+      <div class="question-text" id="questionText">...</div>
+    </div>
+
+    <div class="input-container">
+      <input type="text" id="answerInput" class="type-input" placeholder="Введите ваш перевод..." autocomplete="off" onkeydown="handleKeyDown(event)">
+      <div class="hint-text" id="hintBox"></div>
+    </div>
+
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="controls">
+      <button class="btn btn-secondary" onclick="showHint()">💡 Подсказка</button>
+      <div>
+        <button class="btn btn-secondary" id="skipBtn" onclick="checkAnswer(true)">Пропустить</button>
+        <button class="btn" id="submitBtn" onclick="checkAnswer(false)">Проверить ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultsBody" class="results-screen" style="display:none;">
+    <div class="results-title">🎉 Квиз Завершен!</div>
+    <div class="results-score" id="finalScore">0 / 0</div>
+    <p style="color: var(--text-sub); margin-bottom: 24px; font-size: 1.1rem;" id="finalMessage"></p>
+    <button class="btn" onclick="restartQuiz()">Пройти заново 🔄</button>
+  </div>
+</div>
+
+<script>
+const vocabData = [
+  { en: "accident", ru: "несчастный случай" },
+  { en: "delay", ru: "задержка, опоздание" },
+  { en: "severe", ru: "сильный" },
+  { en: "to keep her course", ru: "держаться на курсе" },
+  { en: "propeller", ru: "двигатель, гребной винт" },
+  { en: "damage", ru: "повреждение, нанести повреждение" },
+  { en: "The damage to the propeller occurred", ru: "Повреждение гребного винта произошло" },
+  { en: "float", ru: "плавать, держаться на воде" },
+  { en: "fasten", ru: "закрепить, закреплять" },
+  { en: "the cargo wasn't properly fastened", ru: "груз не был должным образом закреплен" },
+  { en: "a floating log", ru: "плавучее бревно" },
+  { en: "strike", ru: "ударять(ся)" },
+  { en: "to strike against the propeller", ru: "ударяться о гребной винт" },
+  { en: "fall", ru: "падать" },
+  { en: "to fall overboard", ru: "упасть за борт" },
+  { en: "a port of destination", ru: "порт назначения" },
+  { en: "switch on (off)", ru: "включать (выключать)" },
+  { en: "reach", ru: "достигать" },
+  { en: "list to starboard (portside)", ru: "крен на правый (левый) борт" },
+  { en: "searchlight", ru: "прожектор" },
+  { en: "to render the first aid", ru: "оказывать первую помощь" },
+  { en: "considerable", ru: "значительный" },
+  { en: "rush", ru: "бросаться, устремляться" },
+  { en: "pitching and rolling", ru: "килевая и бортовая качка" },
+  { en: "decrease", ru: "уменьшаться" },
+  { en: "capsize", ru: "опрокинуться (о судах)" },
+  { en: "proceed", ru: "продолжать (следовать курсом)" },
+  { en: "cause", ru: "причина, быть причиной" },
+  { en: "moderate", ru: "успокаиваться (о ветре, море)" },
+  { en: "shift", ru: "смещение, смещаться" },
+  { en: "probably", ru: "возможно" },
+  { en: "Stop engine!", ru: "Стоп машина!" },
+  { en: "Eight hands in the boat!", ru: "Восемь человек в шлюпку!" },
+  { en: "Slow astern!", ru: "Малый назад!" },
+  { en: "All hands into holds!", ru: "Все в трюмы!" },
+  { en: "Steady!", ru: "Одерживай!" },
+  { en: "Fasten the cargo!", ru: "Закрепить груз!" }
+];
+
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+let isAnswered = false;
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'warm' ? 'dark' : 'warm';
+  document.documentElement.setAttribute('data-theme', next);
+  document.getElementById('themeBtn').innerText = next === 'warm' ? '🌅 Тема: Мягкая тёплая' : '🌙 Защита глаз: Тёмная';
+}
+
+function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+function initQuestions() {
+  let list = [];
+  vocabData.forEach(item => {
+    list.push({ prompt: item.en, target: item.ru, dir: "Переведите на русский язык:" });
+    list.push({ prompt: item.ru, target: item.en, dir: "Translate into English:" });
+  });
+  questions = shuffle(list);
+}
+
+function normalize(str) {
+  return str.toLowerCase()
+    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()!?]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isCorrectMatch(input, target) {
+  const normInput = normalize(input);
+  const normTarget = normalize(target);
+
+  if (normInput === normTarget) return true;
+
+  const options = target.split(/[,;]/).map(s => normalize(s));
+  if (options.some(opt => opt === normInput)) return true;
+
+  if (normInput.length > 3 && normTarget.includes(normInput)) return true;
+
+  return false;
+}
+
+function loadQuestion() {
+  isAnswered = false;
+  const q = questions[currentIndex];
+  document.getElementById('dirHint').innerText = q.dir;
+  document.getElementById('questionText').innerText = q.prompt;
+  
+  const input = document.getElementById('answerInput');
+  input.value = '';
+  input.className = 'type-input';
+  input.disabled = false;
+  input.focus();
+
+  document.getElementById('hintBox').innerText = '';
+  document.getElementById('feedbackBox').style.display = 'none';
+  document.getElementById('feedbackBox').className = 'feedback-box';
+
+  document.getElementById('submitBtn').innerText = 'Проверить ➔';
+  document.getElementById('scoreBadge').innerText = `Вопрос ${currentIndex + 1} из ${questions.length} | Счет: ${score}`;
+  document.getElementById('progressFill').style.width = `${(currentIndex / questions.length) * 100}%`;
+}
+
+function handleKeyDown(e) {
+  if (e.key === 'Enter') {
+    if (!isAnswered) checkAnswer(false);
+    else nextQuestion();
+  }
+}
+
+function showHint() {
+  if (isAnswered) return;
+  const q = questions[currentIndex];
+  const target = q.target;
+  const hintStr = target.substring(0, Math.ceil(target.length / 2)) + "...";
+  document.getElementById('hintBox').innerText = `Подсказка: ${hintStr}`;
+}
+
+function checkAnswer(isSkip) {
+  if (isAnswered) {
+    nextQuestion();
+    return;
+  }
+
+  isAnswered = true;
+  const q = questions[currentIndex];
+  const input = document.getElementById('answerInput');
+  const feedback = document.getElementById('feedbackBox');
+  input.disabled = true;
+
+  const userVal = input.value;
+  const correct = isCorrectMatch(userVal, q.target);
+
+  if (!isSkip && correct) {
+    score++;
+    input.classList.add('correct');
+    feedback.className = 'feedback-box correct';
+    feedback.innerText = '✅ Отлично! Правильный ответ.';
+  } else {
+    input.classList.add('wrong');
+    feedback.className = 'feedback-box wrong';
+    feedback.innerText = `❌ ${isSkip ? 'Пропущено.' : 'Неверно.'} Правильный ответ: "${q.target}"`;
+  }
+
+  document.getElementById('scoreBadge').innerText = `Вопрос ${currentIndex + 1} из ${questions.length} | Счет: ${score}`;
+  document.getElementById('submitBtn').innerText = 'Дальше ➔';
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex < questions.length) {
+    loadQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById('quizBody').style.display = 'none';
+  document.getElementById('resultsBody').style.display = 'block';
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('finalScore').innerText = `${score} / ${questions.length}`;
+  
+  const pct = Math.round((score / questions.length) * 100);
+  let msg = "Фантастическое знание морской терминологии!";
+  if (pct < 50) msg = "Попробуйте еще раз, повторив словарь!";
+  else if (pct < 85) msg = "Хороший результат, но есть куда расти!";
+  document.getElementById('finalMessage').innerText = msg;
+}
+
+function restartQuiz() {
+  score = 0;
+  currentIndex = 0;
+  initQuestions();
+  document.getElementById('quizBody').style.display = 'block';
+  document.getElementById('resultsBody').style.display = 'none';
+  loadQuestion();
+}
+
+window.onload = () => {
+  initQuestions();
+  loadQuestion();
+};
+</script>
+</body>
+</html>
