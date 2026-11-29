@@ -590,7 +590,7 @@
 
     <div class="controls">
       <input type="text" id="search-box" class="search-input" placeholder="Поиск по предмету или тексту задания..." oninput="renderTasks()">
-      <div class="filter-bar" id="subject-filters"><button class="filter-btn active">ВСЕ</button><button class="filter-btn">Организация доступной среды</button><button class="filter-btn">Метрология и стандартизация</button><button class="filter-btn">МДК 01.02</button><button class="filter-btn">Иностранный язык</button><button class="filter-btn">МДК 01.01</button><button class="filter-btn">МДК 03.01</button><button class="filter-btn">Охрана труда на судах</button><button class="filter-btn">Информационные технологии в ПД</button><button class="filter-btn">Физическая культура</button></div>
+      <div class="filter-bar" id="subject-filters"><button class="filter-btn active">ВСЕ</button><button class="filter-btn">Иностранный язык</button><button class="filter-btn">Организация доступной среды</button><button class="filter-btn">Метрология и стандартизация</button><button class="filter-btn">МДК 01.02</button><button class="filter-btn">МДК 01.01</button><button class="filter-btn">МДК 03.01</button><button class="filter-btn">Охрана труда на судах</button><button class="filter-btn">Информационные технологии в ПД</button><button class="filter-btn">Физическая культура</button></div>
     </div>
   </header>
 
@@ -694,7 +694,7 @@
 
     <div class="admin-actions">
       <button type="button" id="cloud-save-btn" class="btn-cloud-save" onclick="autoCommitToGitHub()" disabled="">Сохранение заданий и файлов на сайт...</button>
-      <div id="sync-status" class="sync-status sync-ok" style="display: none;">Сохранено! Все файлы и изменения отправлены на сайт (обновится через 30 сек).</div>
+      <div id="sync-status" class="sync-status sync-ok" style="display: none;">Токен сохранён! Теперь выбранные с устройства файлы сразу отправляются на сайт.</div>
 
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn-small" onclick="exportUpdatedHTML()">Скачать index.html вручную</button>
@@ -706,8 +706,60 @@
   <!-- Список карточек заданий -->
   <div id="tasks-container" class="task-list"><div class="task-card">
       <div class="card-meta">
+        <span class="subject-badge">Иностранный язык</span>
+        <span class="deadline-badge dl-urgent">До 30.11.2026 (Осталось 1 дн.)</span>
+      </div>
+      <div class="task-title">Учить лекционные слова</div>
+      <div class="task-desc">Слова, данные на паре, необходимо выучить</div>
+      
+        <div class="section-box">
+          <div class="section-label">Материалы от преподавателя:</div>
+          <div class="files-grid">
+        <a class="file-link" href="IMG_20261129_094030_178.jpg" target="_blank">
+          <span class="fmt-tag fmt-other">OTHER</span>
+          <span>Слова</span>
+        </a>
+      </div>
+        </div>
+      
+      
+        <div class="section-box">
+          <div class="section-label">Решение и тренажёры:</div>
+          <div class="files-grid" style="margin-bottom: 0;">
+        <a class="file-link" href="quiz1.html" target="_blank">
+          <span class="fmt-tag fmt-html">HTML</span>
+          <span>Квиз</span>
+        </a>
+      
+        <a class="file-link" href="quiz2.html" target="_blank">
+          <span class="fmt-tag fmt-html">HTML</span>
+          <span>Ввод слов, проверка</span>
+        </a>
+      
+        <a class="file-link" href="quiz3.html" target="_blank">
+          <span class="fmt-tag fmt-html">HTML</span>
+          <span>Hard</span>
+        </a>
+      </div>
+          
+        </div>
+      
+      <div class="card-footer">
+        <label class="check-label">
+          <input type="checkbox" onchange="toggleTaskDone('task-1795925203805')">
+          <span>Отметить выполненным (для себя)</span>
+        </label>
+        
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-small" onclick="loadTaskToForm('task-1795925203805')">Изменить</button>
+          <button type="button" class="btn-small btn-danger" onclick="deleteTask('task-1795925203805')">Удалить</button>
+        </div>
+      
+      </div>
+    </div><div class="task-card">
+      <div class="card-meta">
         <span class="subject-badge">Организация доступной среды</span>
-        <span class="deadline-badge dl-normal">До 03.12.2026 (5 дн.)</span>
+        <span class="deadline-badge dl-normal">До 03.12.2026 (4 дн.)</span>
       </div>
       <div class="task-title">Конспект</div>
       <div class="task-desc">На паре необходимо дописать конспект и сдать его на проверку, материал выдаётся на паре.</div>
@@ -950,6 +1002,38 @@ const EM242_SUBJECTS = [
 
 /*TASKS_START*/
 let TASKS_DATA = [
+  {
+    "id": "task-1795925203805",
+    "subject": "Иностранный язык",
+    "deadline": "2026-11-30",
+    "title": "Учить лекционные слова",
+    "desc": "Слова, данные на паре, необходимо выучить",
+    "teacherFiles": [
+      {
+        "name": "Слова",
+        "url": "IMG_20261129_094030_178.jpg",
+        "type": "OTHER"
+      }
+    ],
+    "solutionText": "",
+    "solutionFiles": [
+      {
+        "name": "Квиз",
+        "url": "quiz1.html",
+        "type": "HTML"
+      },
+      {
+        "name": "Ввод слов, проверка",
+        "url": "quiz2.html",
+        "type": "HTML"
+      },
+      {
+        "name": "Hard",
+        "url": "quiz3.html",
+        "type": "HTML"
+      }
+    ]
+  },
   {
     "id": "task-1795874444056",
     "subject": "Организация доступной среды",
