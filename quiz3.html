@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Морской ЭКЗАМЕН — Хардкор (3 Жизни)</title>
+  <style>
+    :root {
+      --bg-color: #111827;
+      --card-bg: #1f2937;
+      --card-border: #374151;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --text-main: #f3f4f6;
+      --text-sub: #9ca3af;
+      --correct-bg: rgba(52, 211, 153, 0.15);
+      --correct-border: #34d399;
+      --correct-text: #6ee7b7;
+      --wrong-bg: rgba(248, 113, 113, 0.15);
+      --wrong-border: #f87171;
+      --wrong-text: #fca5a5;
+      --warning: #fbbf24;
+    }
+
+    [data-theme="warm"] {
+      --bg-color: #1c1917;
+      --card-bg: #292524;
+      --card-border: #44403c;
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.12);
+      --text-main: #f5f5f4;
+      --text-sub: #a8a29e;
+      --correct-bg: rgba(74, 222, 128, 0.15);
+      --correct-border: #4ade80;
+      --correct-text: #86efac;
+      --wrong-bg: rgba(248, 113, 113, 0.15);
+      --wrong-border: #f87171;
+      --wrong-text: #fca5a5;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; transition: background-color 0.3s, color 0.3s; }
+
+    .quiz-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      max-width: 720px;
+      width: 100%;
+      padding: 32px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.45);
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+    .badge { background: var(--accent-soft); color: var(--accent); padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+
+    .header-right { display: flex; align-items: center; gap: 12px; }
+
+    .theme-toggle {
+      background: var(--accent-soft); border: 1px solid var(--card-border);
+      color: var(--accent); padding: 6px 12px; border-radius: 12px; font-size: 0.82rem;
+      cursor: pointer; font-weight: 500; transition: all 0.2s ease;
+    }
+    .theme-toggle:hover { background: var(--accent); color: #0f172a; }
+
+    .lives-container { display: flex; gap: 6px; font-size: 1.5rem; }
+    .heart { transition: transform 0.3s, opacity 0.3s; filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.4)); }
+    .heart.lost { opacity: 0.2; filter: grayscale(1); transform: scale(0.8); }
+
+    .progress-bar { height: 6px; background: var(--card-border); border-radius: 3px; overflow: hidden; margin-bottom: 24px; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+
+    .round-tag { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--warning); margin-bottom: 8px; font-weight: 700; }
+    .question-title { font-size: 1.4rem; font-weight: 700; color: var(--text-main); margin-bottom: 16px; line-height: 1.4; }
+    .scenario-box { background: var(--bg-color); border-left: 4px solid var(--accent); padding: 16px 20px; border-radius: 0 12px 12px 0; font-size: 1.02rem; color: var(--text-main); margin-bottom: 22px; line-height: 1.5; border-top: 1px solid var(--card-border); border-right: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border); }
+
+    .options-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 24px; }
+    @media (min-width: 520px) { .options-grid { grid-template-columns: 1fr 1fr; } }
+
+    .option-btn {
+      background: var(--bg-color); border: 1.5px solid var(--card-border);
+      color: var(--text-main); padding: 16px 20px; border-radius: 14px;
+      font-size: 0.98rem; cursor: pointer; transition: all 0.2s ease;
+      text-align: left; line-height: 1.35;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .option-btn.correct { border-color: var(--correct-border); background: var(--correct-bg); color: var(--correct-text); font-weight: 600; }
+    .option-btn.wrong { border-color: var(--wrong-border); background: var(--wrong-bg); color: var(--wrong-text); }
+
+    .type-container { margin-bottom: 24px; }
+    .type-input {
+      width: 100%; background: var(--bg-color); border: 1.5px solid var(--card-border);
+      border-radius: 14px; padding: 16px 20px; color: var(--text-main); font-size: 1.1rem; outline: none; transition: border-color 0.2s;
+    }
+    .type-input:focus { border-color: var(--accent); }
+    .type-input.correct { border-color: var(--correct-border); background: var(--correct-bg); }
+    .type-input.wrong { border-color: var(--wrong-border); background: var(--wrong-bg); }
+
+    .feedback-box { padding: 14px 18px; border-radius: 12px; margin-bottom: 20px; font-size: 0.98rem; display: none; line-height: 1.4; }
+    .feedback-box.correct { display: block; background: var(--correct-bg); color: var(--correct-text); border: 1px solid var(--correct-border); }
+    .feedback-box.wrong { display: block; background: var(--wrong-bg); color: var(--wrong-text); border: 1px solid var(--wrong-border); }
+
+    .controls { display: flex; justify-content: space-between; align-items: center; }
+    .btn {
+      background: var(--accent); color: #0f172a; border: none; padding: 12px 26px;
+      border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.98); }
+
+    .end-screen { text-align: center; padding: 20px 0; }
+    .end-title { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+    .end-title.win { color: var(--correct-text); }
+    .end-title.lose { color: var(--wrong-text); }
+    .end-desc { color: var(--text-sub); margin-bottom: 24px; font-size: 1.1rem; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div class="top-bar">
+    <div class="badge" id="stageBadge">Этап 1 из 3: ТЕСТ</div>
+    <div class="header-right">
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 Защита глаз: Тёмная</button>
+      <div class="lives-container" id="livesContainer">
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div id="gameBody">
+    <div class="round-tag" id="roundTag">РАУНД 1: БЫСТРЫЙ ВЫБОР</div>
+    <div class="question-title" id="questionTitle">...</div>
+    <div class="scenario-box" id="scenarioBox" style="display:none;"></div>
+
+    <div class="options-grid" id="optionsGrid"></div>
+
+    <div class="type-container" id="typeContainer" style="display:none;">
+      <input type="text" id="typeInput" class="type-input" placeholder="Введите ответ..." autocomplete="off" onkeydown="if(event.key==='Enter') submitTypeAnswer()">
+    </div>
+
+    <div class="feedback-box" id="feedbackBox"></div>
+
+    <div class="controls">
+      <div id="extraInfo" style="font-size:0.85rem; color:var(--text-sub);"></div>
+      <button class="btn" id="nextBtn" onclick="handleNextClick()">Ответить ➔</button>
+    </div>
+  </div>
+
+  <div id="endBody" class="end-screen" style="display:none;">
+    <div class="end-title" id="endTitle">...</div>
+    <div class="end-desc" id="endDesc">...</div>
+    <button class="btn" onclick="restartGame()">Пройти экзамен заново 🔄</button>
+  </div>
+</div>
+
+<script>
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(type) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  if (type === 'correct') {
+    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+  } else if (type === 'wrong') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+    osc.frequency.setValueAtTime(110, audioCtx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+  } else if (type === 'win') {
+    osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+    osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.15);
+    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.3);
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.6);
+  }
+}
+
+const vocabData = [
+  { en: "accident", ru: "несчастный случай" },
+  { en: "delay", ru: "задержка, опоздание" },
+  { en: "severe", ru: "сильный" },
+  { en: "to keep her course", ru: "держаться на курсе" },
+  { en: "propeller", ru: "двигатель, гребной винт" },
+  { en: "damage", ru: "повреждение, нанести повреждение" },
+  { en: "The damage to the propeller occurred", ru: "Повреждение гребного винта произошло" },
+  { en: "float", ru: "плавать, держаться на воде" },
+  { en: "fasten", ru: "закрепить, закреплять" },
+  { en: "the cargo wasn't properly fastened", ru: "груз не был должным образом закреплен" },
+  { en: "a floating log", ru: "плавучее бревно" },
+  { en: "strike", ru: "ударять(ся)" },
+  { en: "to strike against the propeller", ru: "ударяться о гребной винт" },
+  { en: "fall", ru: "падать" },
+  { en: "to fall overboard", ru: "упасть за борт" },
+  { en: "a port of destination", ru: "порт назначения" },
+  { en: "switch on (off)", ru: "включать (выключать)" },
+  { en: "reach", ru: "достигать" },
+  { en: "list to starboard (portside)", ru: "крен на правый (левый) борт" },
+  { en: "searchlight", ru: "прожектор" },
+  { en: "to render the first aid", ru: "оказывать первую помощь" },
+  { en: "considerable", ru: "значительный" },
+  { en: "rush", ru: "бросаться, устремляться" },
+  { en: "pitching and rolling", ru: "килевая и бортовая качка" },
+  { en: "decrease", ru: "уменьшаться" },
+  { en: "capsize", ru: "опрокинуться (о судах)" },
+  { en: "proceed", ru: "продолжать (следовать курсом)" },
+  { en: "cause", ru: "причина, быть причиной" },
+  { en: "moderate", ru: "успокаиваться (о ветре, море)" },
+  { en: "shift", ru: "смещение, смещаться" },
+  { en: "probably", ru: "возможно" },
+  { en: "Stop engine!", ru: "Стоп машина!" },
+  { en: "Eight hands in the boat!", ru: "Восемь человек в шлюпку!" },
+  { en: "Slow astern!", ru: "Малый назад!" },
+  { en: "All hands into holds!", ru: "Все в трюмы!" },
+  { en: "Steady!", ru: "Одерживай!" },
+  { en: "Fasten the cargo!", ru: "Закрепить груз!" }
+];
+
+const customScenarios = [
+  {
+    title: "Ситуация №1: Чрезвычайное происшествие",
+    scenario: "На вахте матрос увидел, как человека смыло волной со шканцев за борт! Что произошло?",
+    correct: "to fall overboard",
+    options: ["to fall overboard", "list to starboard", "to keep her course", "pitching and rolling"]
+  },
+  {
+    title: "Ситуация №2: Команда Капитана",
+    scenario: "Срочно требуется спустить спасательную шлюпку и направить 8 гребцов. Какая команда отдается?",
+    correct: "Eight hands in the boat!",
+    options: ["Eight hands in the boat!", "Stop engine!", "Slow astern!", "All hands into holds!"]
+  },
+  {
+    title: "Ситуация №3: Штормовые условия",
+    scenario: "Судно носом и кормой взлетает на волнах, а также раскачивается с борта на борт. Как называется такое движение?",
+    correct: "pitching and rolling",
+    options: ["pitching and rolling", "a floating log", "considerable delay", "a port of destination"]
+  },
+  {
+    title: "Ситуация №4: Угроза аварии",
+    scenario: "В темноте матрос заметил одиноко плавающее дерево в воде. Что это за объект?",
+    correct: "a floating log",
+    options: ["a floating log", "searchlight", "propeller", "cause"]
+  },
+  {
+    title: "Ситуация №5: Смещение груза",
+    scenario: "Контейнеры плохо закрепили, из-за чего судно наклонилось на правый борт. Какое выражение описывает это?",
+    correct: "list to starboard (portside)",
+    options: ["list to starboard (portside)", "to render the first aid", "to strike against the propeller", "moderate"]
+  },
+  {
+    title: "Ситуация №6: Опасность затопления",
+    scenario: "Из-за сильного пробоя и смещения груза судно потеряло остойчивость и готово полностью перевернуться. Какое действие описывает глагол?",
+    correct: "capsize",
+    options: ["capsize", "proceed", "decrease", "reach"]
+  },
+  {
+    title: "Ситуация №7: Команда машинной команде",
+    scenario: "Капитан отдает приказ незамедлительно остановить главные двигатели:",
+    correct: "Stop engine!",
+    options: ["Stop engine!", "Slow astern!", "Steady!", "Fasten the cargo!"]
+  },
+  {
+    title: "Ситуация №8: Ночной поиск",
+    scenario: "Для освещения спасательной плот-шлюпки в ночное время штурман включает мощности мощного светового прибора:",
+    correct: "searchlight",
+    options: ["searchlight", "propeller", "damage", "accident"]
+  },
+  {
+    title: "Ситуация №9: Медицинская помощь",
+    scenario: "Матрос получил травму во время качки. Помощник капитана спешит за аптечкой, чтобы...",
+    correct: "to render the first aid",
+    options: ["to render the first aid", "to keep her course", "Fasten the cargo!", "to strike against the propeller"]
+  },
+  {
+    title: "Ситуация №10: Навигационный приказ",
+    scenario: "Рулевому отдается приказ удерживать курс судна ровно и без отклонений:",
+    correct: "Steady!",
+    options: ["Steady!", "Slow astern!", "All hands into holds!", "Eight hands in the boat!"]
+  }
+];
+
+let questions = [];
+let currentIndex = 0;
+let lives = 3;
+let isAnswered = false;
+let selectedOption = null;
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'warm' ? 'dark' : 'warm';
+  document.documentElement.setAttribute('data-theme', next);
+  document.getElementById('themeBtn').innerText = next === 'warm' ? '🌅 Тема: Мягкая тёплая' : '🌙 Защита глаз: Тёмная';
+}
+
+function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+function buildQuizDataset() {
+  let list = [];
+
+  vocabData.forEach(item => {
+    list.push({
+      round: "РАУНД 1: МНОЖЕСТВЕННЫЙ ВЫБОР",
+      stageTag: "Этап 1: Слова и Термины",
+      type: "mc",
+      title: `Переведите термин: "${item.en}"`,
+      correct: item.ru,
+      item: item,
+      dir: "en2ru"
+    });
+  });
+
+  vocabData.slice(0, 15).forEach(item => {
+    list.push({
+      round: "РАУНД 2: ВВОД ВРУЧНУЮ (ВЫСОКАЯ ТОЧНОСТЬ)",
+      stageTag: "Этап 2: Набор Команд",
+      type: "type",
+      title: `Введите английский эквивалент: "${item.ru}"`,
+      correct: item.en
+    });
+  });
+
+  customScenarios.forEach(sc => {
+    list.push({
+      round: "РАУНД 3: СИТУАЦИОННЫЕ НАВИГАЦИОННЫЕ ЗАДАЧИ",
+      stageTag: "Этап 3: Ситуационный Анализ",
+      type: "scenario",
+      title: sc.title,
+      scenario: sc.scenario,
+      correct: sc.correct,
+      options: shuffle([...sc.options])
+    });
+  });
+
+  questions = shuffle(list);
+}
+
+function updateLivesUI() {
+  const container = document.getElementById('livesContainer');
+  const hearts = container.querySelectorAll('.heart');
+  hearts.forEach((h, idx) => {
+    if (idx < lives) h.classList.remove('lost');
+    else h.classList.add('lost');
+  });
+}
+
+function normalize(s) {
+  return s.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()!?]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function isTypeCorrect(input, target) {
+  const normIn = normalize(input);
+  const normTar = normalize(target);
+  if (normIn === normTar) return true;
+  const options = target.split(/[,;]/).map(x => normalize(x));
+  return options.some(opt => opt === normIn);
+}
+
+function loadQuestion() {
+  isAnswered = false;
+  selectedOption = null;
+  const q = questions[currentIndex];
+
+  document.getElementById('stageBadge').innerText = q.stageTag;
+  document.getElementById('roundTag').innerText = q.round;
+  document.getElementById('questionTitle').innerText = q.title;
+
+  const scenarioBox = document.getElementById('scenarioBox');
+  if (q.scenario) {
+    scenarioBox.innerText = q.scenario;
+    scenarioBox.style.display = 'block';
+  } else {
+    scenarioBox.style.display = 'none';
+  }
+
+  const optionsGrid = document.getElementById('optionsGrid');
+  const typeContainer = document.getElementById('typeContainer');
+  const feedbackBox = document.getElementById('feedbackBox');
+  feedbackBox.style.display = 'none';
+
+  document.getElementById('nextBtn').innerText = 'Ответить ➔';
+  document.getElementById('progressFill').style.width = `${(currentIndex / questions.length) * 100}%`;
+
+  if (q.type === 'type') {
+    optionsGrid.style.display = 'none';
+    typeContainer.style.display = 'block';
+    const input = document.getElementById('typeInput');
+    input.value = '';
+    input.className = 'type-input';
+    input.disabled = false;
+    input.focus();
+  } else {
+    typeContainer.style.display = 'none';
+    optionsGrid.style.display = 'grid';
+    optionsGrid.innerHTML = '';
+
+    let opts = q.options;
+    if (!opts) {
+      opts = [q.correct];
+      let pool = vocabData.map(v => v.ru).filter(x => x !== q.correct);
+      shuffle(pool);
+      while (opts.length < 4 && pool.length > 0) opts.push(pool.pop());
+      opts = shuffle(opts);
+    }
+
+    opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerText = opt;
+      btn.onclick = () => selectMcOption(btn, opt);
+      optionsGrid.appendChild(btn);
+    });
+  }
+}
+
+function selectMcOption(btn, val) {
+  if (isAnswered) return;
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.style.borderColor = 'var(--card-border)');
+  btn.style.borderColor = 'var(--accent)';
+  selectedOption = val;
+}
+
+function handleNextClick() {
+  if (!isAnswered) {
+    submitAnswer();
+  } else {
+    currentIndex++;
+    if (currentIndex < questions.length && lives > 0) {
+      loadQuestion();
+    } else if (lives > 0) {
+      showEndScreen(true);
+    }
+  }
+}
+
+function submitTypeAnswer() {
+  if (!isAnswered) submitAnswer();
+  else handleNextClick();
+}
+
+function submitAnswer() {
+  const q = questions[currentIndex];
+  const feedback = document.getElementById('feedbackBox');
+  isAnswered = true;
+
+  let isRight = false;
+
+  if (q.type === 'type') {
+    const input = document.getElementById('typeInput');
+    input.disabled = true;
+    isRight = isTypeCorrect(input.value, q.correct);
+    if (isRight) input.classList.add('correct');
+    else input.classList.add('wrong');
+  } else {
+    if (!selectedOption) {
+      isAnswered = false;
+      alert("Выберите вариант ответа!");
+      return;
+    }
+    const allBtns = document.querySelectorAll('.option-btn');
+    allBtns.forEach(b => {
+      b.disabled = true;
+      if (b.innerText === q.correct) b.classList.add('correct');
+    });
+    isRight = (selectedOption === q.correct);
+    if (!isRight) {
+      allBtns.forEach(b => {
+        if (b.innerText === selectedOption) b.classList.add('wrong');
+      });
+    }
+  }
+
+  if (isRight) {
+    playSound('correct');
+    feedback.className = 'feedback-box correct';
+    feedback.innerText = '✅ Отлично! Ответ верный.';
+  } else {
+    playSound('wrong');
+    lives--;
+    updateLivesUI();
+    feedback.className = 'feedback-box wrong';
+    feedback.innerText = `❌ Ошибка (-1 ❤️)! Правильный ответ: "${q.correct}"`;
+
+    if (lives <= 0) {
+      setTimeout(() => showEndScreen(false), 1200);
+      return;
+    }
+  }
+
+  document.getElementById('nextBtn').innerText = 'Дальше ➔';
+}
+
+function showEndScreen(isWin) {
+  document.getElementById('gameBody').style.display = 'none';
+  const endBody = document.getElementById('endBody');
+  endBody.style.display = 'block';
+
+  const title = document.getElementById('endTitle');
+  const desc = document.getElementById('endDesc');
+
+  if (isWin) {
+    playSound('win');
+    title.innerText = '🚢 ЭКЗАМЕН СДАН! ВЫ — КАПИТАН!';
+    title.className = 'end-title win';
+    desc.innerText = `Поздравляем! Вы успешно прошли все 3 этапа испытаний и сохранили ${lives} ❤️! Вы отлично владеете морской лексикой.`;
+  } else {
+    title.innerText = '💥 СУДНО ЗАТОНУЛО! GAME OVER';
+    title.className = 'end-title lose';
+    desc.innerText = 'Закончились все 3 жизни! Морская терминология не прощает ошибок. Повторите словарь и попробуйте снова!';
+  }
+}
+
+function restartGame() {
+  lives = 3;
+  currentIndex = 0;
+  updateLivesUI();
+  buildQuizDataset();
+  document.getElementById('gameBody').style.display = 'block';
+  document.getElementById('endBody').style.display = 'none';
+  loadQuestion();
+}
+
+window.onload = () => {
+  buildQuizDataset();
+  updateLivesUI();
+  loadQuestion();
+};
+</script>
+</body>
+</html>
